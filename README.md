@@ -1,39 +1,32 @@
-# Week 08 - Continuous Delivery (CD) to AKS with GitHub Actions
-# trigger backend ci - test
+# Automated CD to AKS with GitHub Actions
 
-This example demonstrates a robust Continuous Delivery (CD) pipeline using GitHub Actions to deploy your e-commerce microservices and frontend application to an Azure Kubernetes Service (AKS) cluster. Building upon Week 07's Continuous Integration (CI), this setup automates the final step of getting your tested Docker images from Azure Container Registry (ACR) onto your Kubernetes cluster.
+A Continuous Delivery (CD) pipeline built with GitHub Actions to deploy containerized e-commerce microservices and a frontend application to Azure Kubernetes Service (AKS) using images from Azure Container Registry (ACR).
 
-## 🚀 Purpose
+## Architecture Overview
 
-The primary goals of this example are to illustrate:
+* **Two-Phase Deployment:** Separates backend and frontend workflows (`.github/workflows/backend-cd.yml` and `.github/workflows/frontend-cd.yml`) to resolve dynamic external IP addresses assigned to LoadBalancer services.
+* **Dynamic Configuration Injection:** Injects dynamically retrieved backend service IPs into the frontend JavaScript configuration during deployment.
+* **Container Registry & Orchestration:** Pulls built container images from ACR and applies Kubernetes manifests (`week08/k8s/*.yaml`) to AKS.
 
-- **Automated Deployment:** Deploying containerized applications (backend microservices and frontend) to AKS.
-- **Two-Phase CD:** Using separate GitHub Actions workflows for backend and frontend deployment to handle dynamic external IP addresses of LoadBalancer services.
-- **Dynamic Configuration:** How to inject dynamically obtained backend service IPs into the frontend's JavaScript configuration during the CD process.
-- **GitHub Actions for CD:** Leveraging GitHub's native CI/CD platform for orchestrating deployments.
+## Tech Stack
 
-## 🛠️ Prerequisites
+* **CI/CD:** GitHub Actions
+* **Containers & Orchestration:** Docker, Kubernetes, Azure Kubernetes Service (AKS)
+* **Registry & Cloud:** Azure Container Registry (ACR), Azure Service Principal
+* **Automation / Scripting:** Shell / workflow configuration for dynamic service endpoint injection
 
-Before you begin, ensure you have the following:
+## Prerequisites
 
-1. Create all required resources (Resource Group, Storage Account, ACR, AKS)
-2. **Azure Service Principal:** Create new Service Principal.
-3. Add new role for service principal for resource group. **More detailes about this step will be provided in seminar. Make sure you join seminar for this**.
-4. **GitHub Repository Secrets:**
-    - In your GitHub repository, go to **Settings** > **Secrets and variables** > **Actions**.
-    - Click **New repository secret** for each:
-      - `AZURE_CREDENTIALS`: You need separate SP with Owner permission (As done in step 3).
+* Provisioned Azure resources: Resource Group, Storage Account, ACR, and AKS cluster.
+* An Azure Service Principal with appropriate permissions scoped to the target Resource Group.
+* GitHub repository secret configured under **Settings > Secrets and variables > Actions**:
+  * `AZURE_CREDENTIALS`: Service Principal credentials JSON for authenticating with Azure.
 
-## 📝 Configuration Files
+## Setup and Deployment
 
-### 1. Verify Kubernetes Manifests (`week08/k8s/*.yaml`)
+### 1. Configure Kubernetes Manifests
 
-- **Images**: All Deployment resources must reference to your ACR with proper image name and tags.
+Update image references in `week08/k8s/*.yaml` to point to your ACR repository and image tags:
 
 ```yaml
 image: <YOUR_ACR_NAME>.azurecr.io/<image_name>:<image_tag>
-```
-
-### 2. Update Backend Pipeline (`.github/workflows/backend-cd.yml`) & Frontend Pipeline (`.github/workflows/frontend-cd.yml`)
-
-Ensure you replace all placeholders value to actual values.
